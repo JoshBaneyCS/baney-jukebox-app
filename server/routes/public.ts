@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { getConfig } from '../config';
 import { randomToken } from '../auth/oidc';
 import { requireMusicTosAccepted } from '../middleware/tos';
-import { getCurrentPlaybackCached, getTrack, searchTracks } from '../spotify';
+import { addToQueue, getCurrentPlaybackCached, getTrack, searchTracks } from '../spotify';
 import * as requests from '../services/requests';
 import { DuplicateRequestError } from '../services/requests';
 import { getSettings } from '../services/settings';
@@ -53,7 +53,7 @@ export async function publicRoutes(app: FastifyInstance): Promise<void> {
       allowExplicit: cfg.allowExplicit,
       requireMusicTos: cfg.requireMusicTos,
       requestsLocked: settings.requestsLocked,
-      adminCapable: cfg.devAdminBypass || req.ctx.isAdminSubnet,
+      adminCapable: cfg.devAdminBypass || req.ctx.hostRole === 'admin' || req.ctx.isAdminSubnet,
     };
   });
 
@@ -140,9 +140,15 @@ export async function publicRoutes(app: FastifyInstance): Promise<void> {
         requestedBy,
         requesterIp: req.ctx.clientIp,
       });
-      const withVote = (await requests.upvote(created.id, voterId)) ?? created;
+      let result = (await requests.upvote(created.id, voterId)) ?? created;
+      // Auto-approve mode: push straight to the Spotify queue, no admin step.
+      if (cfg.autoApprove) {
+        const queue = await addToQueue(result.track.uri);
+        const status = queue.added || queue.fallback ? 'queued' : 'approved';
+        result = (await requests.setStatus(result.id, status)) ?? result;
+      }
       reply.code(201);
-      return { request: withVote };
+      return { request: result };
     } catch (err) {
       if (err instanceof DuplicateRequestError) {
         reply.code(409);

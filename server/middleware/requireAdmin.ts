@@ -12,7 +12,7 @@ export async function requireAdmin(req: FastifyRequest, reply: FastifyReply): Pr
   const cfg = getConfig();
   if (cfg.devAdminBypass) return;
 
-  if (!req.ctx?.isAdminSubnet) {
+  if (cfg.adminRequireSubnet && !req.ctx?.isAdminSubnet) {
     reply.code(403).send({
       error: 'forbidden',
       message: 'Admin access is not available from this network.',

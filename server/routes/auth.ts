@@ -17,7 +17,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       return reply.redirect('/admin');
     }
 
-    if (!req.ctx.isAdminSubnet) {
+    if (cfg.adminRequireSubnet && !req.ctx.isAdminSubnet) {
       reply.code(403);
       return reply.send({ error: 'forbidden', message: 'Admin sign-in is not available from this network.' });
     }

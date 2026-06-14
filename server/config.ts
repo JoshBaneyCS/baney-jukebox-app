@@ -39,6 +39,13 @@ const Schema = z.object({
   ALLOW_EXPLICIT: z.string().optional(),
   REQUIRE_MUSIC_TOS: z.string().optional(),
   DEV_ADMIN_BYPASS: z.string().optional(),
+  // When false, admin requires only Keycloak OIDC (no source-subnet gate). Use
+  // when the ingress/proxy chain can't preserve the real client IP and the
+  // firewall is the network-level control. Defaults true.
+  ADMIN_REQUIRE_SUBNET: z.string().optional(),
+  // When true, guest requests are auto-approved and added straight to the
+  // Spotify queue (no admin moderation step). Defaults false.
+  AUTO_APPROVE_REQUESTS: z.string().optional(),
 
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
 
@@ -109,6 +116,8 @@ function load() {
 
     allowExplicit: bool(e.ALLOW_EXPLICIT, false),
     requireMusicTos: bool(e.REQUIRE_MUSIC_TOS, true),
+    adminRequireSubnet: bool(e.ADMIN_REQUIRE_SUBNET, true),
+    autoApprove: bool(e.AUTO_APPROVE_REQUESTS, false),
     devAdminBypass,
 
     databaseUrl: e.DATABASE_URL,
