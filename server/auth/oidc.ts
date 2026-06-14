@@ -54,6 +54,10 @@ export async function buildAuthorizationUrl(state: string, nonce: string): Promi
     scope: 'openid profile email',
     state,
     nonce,
+    // Force the login form instead of silently reusing an existing Keycloak SSO
+    // session — otherwise an admin with another Baneynet session gets logged in
+    // as the wrong (non-admin) account.
+    prompt: 'login',
   });
   return `${d.authorization_endpoint}?${params.toString()}`;
 }
