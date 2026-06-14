@@ -1,0 +1,41 @@
+# Local development / smoke testing.
+#
+#   1. cp .env.example .env   and fill in real Spotify (+ optionally OIDC) values
+#   2. docker compose up --build
+#   3. open http://localhost:8080
+#
+# For local admin without Keycloak, set DEV_ADMIN_BYPASS=true in .env.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: jukebox
+      POSTGRES_PASSWORD: jukebox
+      POSTGRES_DB: jukebox
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U jukebox -d jukebox']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      # Override the host inside the compose network.
+      DATABASE_URL: postgres://jukebox:jukebox@postgres:5432/jukebox
+      NODE_ENV: production
+      TRUSTED_PROXY_SUBNETS: 127.0.0.1/32,::1/128,172.16.0.0/12
+    ports:
+      - '8080:8080'
+
+volumes:
+  pgdata:

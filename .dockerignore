@@ -1,0 +1,11 @@
+node_modules
+web/node_modules
+dist
+web/dist
+.git
+.env
+.env.local
+plain-secrets.env
+*.log
+.DS_Store
+coverage

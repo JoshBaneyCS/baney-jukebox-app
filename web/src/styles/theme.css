@@ -1,0 +1,31 @@
+/*
+ * Baney Family Jukebox — theme tokens.
+ *
+ * All brand colour/spacing lives here. To rebrand for a future event, change
+ * these tokens (and EVENT_NAME / EVENT_FULL_NAME on the server) — components
+ * never hardcode colours.
+ */
+:root {
+  /* Americana palette */
+  --navy: #0b1f3a;
+  --navy-2: #102a4c;
+  --red: #b31942;
+  --blue: #005ed9;
+  --white: #ffffff;
+  --gold: #f5c542;
+  --bg: #f7f8fb;
+  --ink: #232326;
+  --muted: #5b6472;
+  --line: #e2e6ee;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 6px 24px rgba(11, 31, 58, 0.12);
+  --shadow-lg: 0 14px 40px rgba(11, 31, 58, 0.22);
+
+  --tap: 48px; /* minimum touch target */
+  --maxw: 720px;
+
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
+    sans-serif;
+}
