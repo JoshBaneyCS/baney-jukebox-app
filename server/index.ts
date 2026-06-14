@@ -73,6 +73,12 @@ async function main(): Promise<void> {
         fontSrc: ["'self'", 'data:'],
         objectSrc: ["'none'"],
         frameAncestors: ["'none'"],
+        // The guest host http://music.baney is intentionally HTTP-only (no cert
+        // for a fake TLD). Helmet adds `upgrade-insecure-requests` by default,
+        // which would force the browser to fetch our same-origin assets over
+        // HTTPS on music.baney and fail (blank page). Remove it — all content is
+        // same-origin so there's no mixed-content risk.
+        upgradeInsecureRequests: null,
       },
     },
     crossOriginEmbedderPolicy: false,
