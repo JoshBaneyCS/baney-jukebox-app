@@ -32,7 +32,11 @@ export function filterExplicit(tracks: TrackDTO[], allowExplicit: boolean): Trac
   return allowExplicit ? tracks : tracks.filter((t) => !t.explicit);
 }
 
-export async function searchTracks(query: string, limit = 20): Promise<TrackDTO[]> {
+// Spotify caps the search `limit` at 10 for apps in Development mode
+// ("Invalid limit" 400 above that). 10 results is plenty for the guest UI.
+const MAX_SEARCH_LIMIT = 10;
+
+export async function searchTracks(query: string, limit = MAX_SEARCH_LIMIT): Promise<TrackDTO[]> {
   const cfg = getConfig();
   const q = query.trim();
   if (!q) return [];
@@ -40,7 +44,7 @@ export async function searchTracks(query: string, limit = 20): Promise<TrackDTO[
     q,
     type: 'track',
     market: cfg.spotify.market,
-    limit: String(Math.min(Math.max(limit, 1), 50)),
+    limit: String(Math.min(Math.max(limit, 1), MAX_SEARCH_LIMIT)),
   });
   const res = await spotifyFetch(`/search?${params.toString()}`);
   if (!res.ok) {
