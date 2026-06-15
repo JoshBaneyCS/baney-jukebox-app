@@ -38,7 +38,11 @@ export async function registerSession(app: FastifyInstance): Promise<void> {
       path: '/',
       httpOnly: true,
       sameSite: 'lax',
-      secure: cfg.isProd,
+      // MUST be false: the guest host http://music.baney is HTTP-only, and
+      // browsers drop `Secure` cookies on HTTP, so the session would never
+      // persist (the request flow would loop). Cookies are host-scoped, and the
+      // admin/public hosts are HTTPS-only, so this is safe.
+      secure: false,
       maxAge: 60 * 60 * 12, // 12h
     },
   });
