@@ -77,6 +77,7 @@ export function Tv() {
           <QRCodeSVG value={guestUrl} size={180} bgColor="#ffffff" fgColor="#0B1F3A" />
         </div>
       </footer>
+      <div className="tv-credit">Built with love by Josh for the Baney Family</div>
     </div>
   );
 }

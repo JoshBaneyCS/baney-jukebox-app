@@ -3,6 +3,7 @@ import { api, ApiError, type NowPlayingDTO, type RequestDTO } from '../lib/api';
 import { useApp } from '../lib/app-context';
 import { NowPlaying } from '../components/NowPlaying';
 import { QueueItem } from '../components/QueueItem';
+import { Footer } from '../components/Footer';
 import { Notice, Spinner, useToast } from '../components/ui';
 
 type AuthState = 'loading' | 'authed' | 'unauthed' | 'forbidden';
@@ -179,6 +180,7 @@ export function Admin() {
             </div>
           )}
         </div>
+        <Footer light note={false} />
       </div>
 
       <div className="admin-bar">

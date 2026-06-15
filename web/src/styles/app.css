@@ -361,6 +361,32 @@ a {
   font-size: 12px;
   padding: 18px;
 }
+.footer .credit {
+  margin-top: 6px;
+}
+.footer .credit a {
+  color: var(--blue);
+  font-weight: 700;
+}
+.footer .credit .gh {
+  white-space: nowrap;
+}
+.footer .credit .dot {
+  color: var(--line);
+}
+.footer-light,
+.footer-light .credit {
+  color: #9fb0cd;
+}
+.footer-light .credit a {
+  color: #cfe0ff;
+}
+.tv-credit {
+  text-align: center;
+  font-size: 1.3vw;
+  color: #7e90ad;
+  padding-top: 0.5vh;
+}
 
 .spinner {
   width: 22px;

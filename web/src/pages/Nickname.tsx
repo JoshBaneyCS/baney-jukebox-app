@@ -39,7 +39,7 @@ export function Nickname() {
           className="input"
           value={name}
           maxLength={30}
-          placeholder="e.g. Grandpa Joe"
+          placeholder="e.g. Josh or DJ Baney"
           onChange={(e) => setName(e.target.value)}
           autoFocus
         />

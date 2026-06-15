@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useApp } from './lib/app-context';
 import { Header } from './components/Header';
+import { Footer } from './components/Footer';
 import { Spinner } from './components/ui';
 import { Landing } from './pages/Landing';
 import { Tos } from './pages/Tos';
@@ -16,7 +17,7 @@ function GuestLayout({ children }: { children: ReactNode }) {
     <div className="app">
       <Header />
       <div className="container">{children}</div>
-      <footer className="footer">The host may approve, skip, or reject songs. Keep it family-friendly. ★</footer>
+      <Footer />
     </div>
   );
 }
