@@ -105,7 +105,7 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
   });
 
   app.post('/api/admin/queue/clear', async () => {
-    const cleared = await requests.clearPending();
+    const cleared = await requests.clearQueue();
     return { ok: true, cleared };
   });
 }

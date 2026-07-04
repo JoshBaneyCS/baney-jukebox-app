@@ -3,7 +3,13 @@ import { z } from 'zod';
 import { getConfig } from '../config';
 import { randomToken } from '../auth/oidc';
 import { requireMusicTosAccepted } from '../middleware/tos';
-import { addToQueue, getCurrentPlaybackCached, getTrack, searchTracks } from '../spotify';
+import {
+  addToQueue,
+  getCurrentPlaybackCached,
+  getPlaybackQueueCached,
+  getTrack,
+  searchTracks,
+} from '../spotify';
 import * as requests from '../services/requests';
 import { DuplicateRequestError } from '../services/requests';
 import { getSettings } from '../services/settings';
@@ -103,6 +109,17 @@ export async function publicRoutes(app: FastifyInstance): Promise<void> {
   app.get('/api/playback/current', async (req) => ({ nowPlaying: await safePlayback(req) }));
 
   app.get('/api/queue', async (req) => {
+    // Reconcile against Spotify's live queue so songs that already played drop
+    // off the "up next" list (keeps the queue view + TV accurate/self-clearing).
+    try {
+      const pq = await getPlaybackQueueCached();
+      const active = new Set(
+        [pq.currentUri, ...pq.upcomingUris].filter((u): u is string => Boolean(u)),
+      );
+      await requests.reconcilePlayed(active);
+    } catch (err) {
+      req.log.warn({ err: errMessage(err) }, 'queue reconcile failed');
+    }
     const [nowPlaying, items] = await Promise.all([safePlayback(req), requests.listVisible()]);
     return { nowPlaying, items };
   });

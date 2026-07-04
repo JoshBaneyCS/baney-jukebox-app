@@ -83,10 +83,10 @@ export function Admin() {
       show(e instanceof Error ? e.message : 'Failed.');
     }
   }
-  async function clearPending() {
-    if (!window.confirm('Reject all pending requests?')) return;
+  async function clearQueue() {
+    if (!window.confirm('Clear the whole request queue?')) return;
     const res = await api.clearQueue();
-    show(`Cleared ${res.cleared} pending request(s).`);
+    show(`Cleared ${res.cleared} request(s) from the jukebox.`);
     await load();
   }
 
@@ -188,7 +188,7 @@ export function Admin() {
         <button className="btn btn-ghost grow" onClick={toggleLock}>
           {config?.requestsLocked ? '🔓 Unlock' : '🔒 Lock'}
         </button>
-        <button className="btn btn-ghost grow" onClick={clearPending}>🗑 Clear pending</button>
+        <button className="btn btn-ghost grow" onClick={clearQueue}>🗑 Clear queue</button>
       </div>
       {toast}
     </div>

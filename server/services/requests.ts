@@ -175,10 +175,33 @@ export async function upvote(id: string, voterId: string): Promise<RequestDTO | 
   }
 }
 
-/** Clear pending requests (admin "clear queue"): mark them rejected. */
-export async function clearPending(): Promise<number> {
+/**
+ * Mark 'queued' requests as 'played' once they've left Spotify's live queue
+ * (no longer currently playing and not upcoming). Requested songs are
+ * user-queued, so they sit at the front of Spotify's queue while still pending
+ * playback — safe to reconcile against the (truncated) live queue. A 60s grace
+ * avoids marking a just-added request before Spotify reflects it.
+ */
+export async function reconcilePlayed(activeUris: Set<string>): Promise<number> {
+  const { rows } = await getPool().query<{ id: string; spotify_uri: string }>(
+    `SELECT id, spotify_uri FROM requests
+       WHERE status = 'queued' AND updated_at < now() - interval '60 seconds'`,
+  );
+  const toMark = rows.filter((r) => !activeUris.has(r.spotify_uri)).map((r) => r.id);
+  if (toMark.length > 0) {
+    await getPool().query(
+      `UPDATE requests SET status = 'played', updated_at = now() WHERE id = ANY($1::uuid[])`,
+      [toMark],
+    );
+  }
+  return toMark.length;
+}
+
+/** Clear the active queue (admin): mark pending/approved/queued as rejected. */
+export async function clearQueue(): Promise<number> {
   const res = await getPool().query(
-    `UPDATE requests SET status = 'rejected', updated_at = now() WHERE status = 'pending'`,
+    `UPDATE requests SET status = 'rejected', updated_at = now()
+       WHERE status IN ('pending','approved','queued')`,
   );
   return res.rowCount ?? 0;
 }

@@ -179,6 +179,33 @@ export async function getCurrentPlaybackCached(ttlMs = 3000): Promise<NowPlaying
   return value;
 }
 
+export interface PlaybackQueue {
+  currentUri: string | null;
+  upcomingUris: string[];
+}
+
+/** Spotify's live playback queue (currently playing + what's actually next). */
+export async function getPlaybackQueue(): Promise<PlaybackQueue> {
+  const res = await spotifyFetch('/me/player/queue');
+  if (!res.ok || res.json == null) return { currentUri: null, upcomingUris: [] };
+  const body = res.json as {
+    currently_playing?: { uri?: string } | null;
+    queue?: { uri?: string }[];
+  };
+  return {
+    currentUri: body.currently_playing?.uri ?? null,
+    upcomingUris: (body.queue ?? []).map((t) => t.uri).filter((u): u is string => Boolean(u)),
+  };
+}
+
+let queueCache: { value: PlaybackQueue; at: number } | null = null;
+export async function getPlaybackQueueCached(ttlMs = 5000): Promise<PlaybackQueue> {
+  if (queueCache && Date.now() - queueCache.at < ttlMs) return queueCache.value;
+  const value = await getPlaybackQueue().catch(() => ({ currentUri: null, upcomingUris: [] }));
+  queueCache = { value, at: Date.now() };
+  return value;
+}
+
 /** Lightweight health check for /api/health — does a token refresh succeed? */
 export async function spotifyHealthy(): Promise<boolean> {
   try {
